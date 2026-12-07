@@ -1,5 +1,5 @@
 PIN Universal FSE
-Version: 0.4.1
+Version: 0.4.2
 Source: https://github.com/omarreact/WpBlockThemeFSE
 WordPress 6.6+ | PHP 8.1+
 
@@ -126,6 +126,8 @@ No production site or domain is changed by this repository alone.
 0.3.3: Public structured repositories with an explicit branch can import site-manifest.json/content.json directly from GitHub raw content without repository metadata/tree API discovery.
 
 0.3.3: SVG/restricted image MIME types fall back to safe static mirroring, referenced CSS up to 1 MiB per file is supported with a 2 MiB per-page aggregate ceiling, mirrored asset counts include referenced assets, and repeated warnings are deduplicated.
+
+0.4.2: Re-importing a repository refreshes mirrored static assets whose content changed instead of serving stale copies. Unchanged files are reused by git blob SHA without downloading; replacements are written atomically and failed downloads keep the previous copy.
 
 
 0.4.0 development: adds a build-time structured conversion path that emits a

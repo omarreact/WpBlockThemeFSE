@@ -2,7 +2,7 @@
 Contributors: pincodeit
 Requires at least: 6.6
 Requires PHP: 8.1
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPL-2.0-or-later
 
 GitHub/static-HTML to native WordPress Gutenberg importer bundled with
@@ -83,3 +83,6 @@ through the same Gutenberg/FSE pipeline used by HTML imports.
 = 0.4.0 =
 * Make repository asset localization idempotent by replacing source references in one non-recursive pass.
 * Add PIN Structured Build Mode tooling for deterministic FSE theme + native WXR generation outside WordPress runtime.
+
+= 0.4.2 =
+* Re-imports now refresh mirrored static assets (JavaScript, CSS, fonts, SVGs and other uploads-mirrored files; Media Library attachments are unchanged) whose repository content changed. Unchanged files are reused by git blob SHA without downloading, and replacements are written atomically so a failed download keeps the previous copy.

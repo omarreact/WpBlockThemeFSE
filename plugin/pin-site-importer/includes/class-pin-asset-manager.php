@@ -15,6 +15,28 @@ final class PIN_Site_Importer_Asset_Manager {
     private string $base_url;
     private int $bytes_written = 0;
     private int $files_mirrored = 0;
+    private string $manifest_option;
+
+    /**
+     * Git blob SHA of each repository path in the current tree, when known.
+     *
+     * @var array<string,string>
+     */
+    private array $tree_shas = array();
+
+    /**
+     * Blob SHA each local mirrored file was written from (persisted).
+     *
+     * @var array<string,string>
+     */
+    private array $manifest = array();
+
+    /**
+     * Paths already synchronized with the repository during this import run.
+     *
+     * @var array<string,bool>
+     */
+    private array $synced = array();
 
     /** @var string[] */
     private array $allowed_extensions = array(
@@ -67,6 +89,21 @@ final class PIN_Site_Importer_Asset_Manager {
 
         $this->base_dir = trailingslashit( $uploads['basedir'] ) . 'pin-site-importer/' . $key;
         $this->base_url = trailingslashit( $uploads['baseurl'] ) . 'pin-site-importer/' . $key;
+
+        foreach ( (array) ( $repository['tree'] ?? array() ) as $item ) {
+            if (
+                is_array( $item )
+                && 'blob' === ( $item['type'] ?? '' )
+                && ! empty( $item['path'] )
+                && ! empty( $item['sha'] )
+            ) {
+                $this->tree_shas[ ltrim( (string) $item['path'], '/' ) ] = (string) $item['sha'];
+            }
+        }
+
+        $this->manifest_option = 'pin_site_importer_asset_manifest_' . $key;
+        $manifest              = get_option( $this->manifest_option, array() );
+        $this->manifest        = is_array( $manifest ) ? $manifest : array();
     }
 
     /**
@@ -164,7 +201,20 @@ final class PIN_Site_Importer_Asset_Manager {
         $target = trailingslashit( $this->base_dir ) . $path;
         $url    = trailingslashit( $this->base_url ) . $this->url_path( $path );
 
-        if ( file_exists( $target ) && is_file( $target ) ) {
+        $exists = is_file( $target );
+        $sha    = $this->tree_shas[ $path ] ?? '';
+
+        // Re-imports reuse the same mirror directory. Only reuse a local copy
+        // when it is known to match the repository: already synchronized in
+        // this run, or written from the same git blob SHA as the current tree.
+        if (
+            $exists
+            && (
+                isset( $this->synced[ $path ] )
+                || ( '' !== $sha && ( $this->manifest[ $path ] ?? '' ) === $sha )
+            )
+        ) {
+            $this->synced[ $path ] = true;
             return esc_url_raw( $url );
         }
 
@@ -181,6 +231,11 @@ final class PIN_Site_Importer_Asset_Manager {
         }
 
         $size = strlen( $content );
+
+        if ( $exists && md5_file( $target ) === md5( $content ) ) {
+            $this->remember( $path, $sha );
+            return esc_url_raw( $url );
+        }
 
         if ( $this->bytes_written + $size > self::MAX_TOTAL_BYTES ) {
             return new WP_Error(
@@ -202,9 +257,16 @@ final class PIN_Site_Importer_Asset_Manager {
             );
         }
 
-        $written = file_put_contents( $target, $content, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+        // Write beside the target and rename so visitors never receive a
+        // partially written file and a failed write keeps the previous copy.
+        $temporary = $target . '.pin-tmp-' . wp_generate_password( 8, false, false );
+        $written   = file_put_contents( $temporary, $content, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 
-        if ( false === $written || $written !== $size ) {
+        if ( false === $written || $written !== $size || ! rename( $temporary, $target ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+            if ( file_exists( $temporary ) ) {
+                unlink( $temporary ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+            }
+
             return new WP_Error(
                 'pin_asset_write_failed',
                 sprintf(
@@ -215,10 +277,30 @@ final class PIN_Site_Importer_Asset_Manager {
             );
         }
 
+        $this->remember( $path, $sha );
         $this->bytes_written += $size;
         ++$this->files_mirrored;
 
         return esc_url_raw( $url );
+    }
+
+    /**
+     * Record that a local file matches the repository for this run and,
+     * when its blob SHA is known, for future re-imports.
+     */
+    private function remember( string $path, string $sha ): void {
+        $this->synced[ $path ] = true;
+        $previous              = $this->manifest[ $path ] ?? '';
+
+        if ( '' === $sha ) {
+            unset( $this->manifest[ $path ] );
+        } else {
+            $this->manifest[ $path ] = $sha;
+        }
+
+        if ( $previous !== $sha ) {
+            update_option( $this->manifest_option, $this->manifest, false );
+        }
     }
 
     public function get_mirrored_count(): int {

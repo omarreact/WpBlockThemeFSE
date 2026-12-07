@@ -1,7 +1,7 @@
 # PIN Universal FSE — Complete Visual Installation, Import & Editing Guide
 
-> **Theme:** PIN Universal FSE 0.4.1  
-> **Companion:** PIN Site Importer 0.4.1  
+> **Theme:** PIN Universal FSE 0.4.2  
+> **Companion:** PIN Site Importer 0.4.2  
 > **Requirements:** WordPress 6.6+ · PHP 8.1+ · Administrator access  
 > **Repository:** https://github.com/omarreact/WpBlockThemeFSE
 

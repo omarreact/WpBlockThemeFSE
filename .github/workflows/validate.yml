@@ -55,8 +55,8 @@ jobs:
 
       - name: Verify release versions
         run: |
-          grep -q "Version: 0.4.1" style.css
-          grep -q "Version: 0.4.1" plugin/pin-site-importer/pin-site-importer.php
+          grep -q "Version: 0.4.2" style.css
+          grep -q "Version: 0.4.2" plugin/pin-site-importer/pin-site-importer.php
 
   structured-build-meta-gray-label:
     runs-on: ubuntu-latest
@@ -181,6 +181,9 @@ jobs:
 
       - name: Verify companion plugin
         run: bash scripts/wordpress-test.sh run cli wp plugin is-active pin-site-importer
+
+      - name: Verify re-import refreshes changed mirrored assets
+        run: bash scripts/wordpress-test.sh run cli wp eval-file wp-content/themes/pin-universal-fse/tests/wp-asset-refresh.php
 
       - name: Configure end-to-end GitHub fixture
         env:
