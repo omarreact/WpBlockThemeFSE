@@ -149,18 +149,18 @@
   },
   "styles": {
     "color": {
-      "background": "#ffffff",
-      "text": "#0f172a"
+      "background": "var:preset|color|light",
+      "text": "var:preset|color|dark"
     },
     "typography": {
-      "fontFamily": "var(--wp--preset--font-family--system)",
-      "fontSize": "var(--wp--preset--font-size--medium)",
+      "fontFamily": "var:preset|font-family|system",
+      "fontSize": "var:preset|font-size|medium",
       "lineHeight": "1.6"
     },
     "elements": {
       "heading": {
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--system)",
+          "fontFamily": "var:preset|font-family|system",
           "fontWeight": "700",
           "lineHeight": "1.15"
         }

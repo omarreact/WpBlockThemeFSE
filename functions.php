@@ -8,11 +8,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// Block themes already get title-tag output, post-thumbnails, editor-styles,
+// responsive-embeds, html5 and automatic-feed-links from WordPress core.
 add_action( 'after_setup_theme', static function (): void {
-    add_theme_support( 'title-tag' );
-    add_theme_support( 'post-thumbnails' );
     add_theme_support( 'custom-logo' );
-    add_theme_support( 'editor-styles' );
     add_editor_style( 'style.css' );
 } );
 

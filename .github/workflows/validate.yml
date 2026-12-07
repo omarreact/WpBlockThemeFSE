@@ -185,6 +185,15 @@ jobs:
       - name: Verify re-import refreshes changed mirrored assets
         run: bash scripts/wordpress-test.sh run cli wp eval-file wp-content/themes/pin-universal-fse/tests/wp-asset-refresh.php
 
+      - name: Verify theme markup standards
+        run: bash scripts/wordpress-test.sh run cli wp eval-file wp-content/themes/pin-universal-fse/tests/wp-theme-markup.php
+
+      - name: Verify theme block markup in Gutenberg
+        run: |
+          bash scripts/wordpress-test.sh run cli wp eval-file wp-content/themes/pin-universal-fse/tests/gutenberg/export-theme-input.php
+          npm ci --prefix tests/gutenberg --ignore-scripts --no-fund --no-audit
+          node tests/gutenberg/validate.cjs build/gutenberg-theme-input.json
+
       - name: Configure end-to-end GitHub fixture
         env:
           PIN_SMOKE_GITHUB_TOKEN: ${{ github.token }}

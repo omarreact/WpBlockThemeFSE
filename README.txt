@@ -129,6 +129,8 @@ No production site or domain is changed by this repository alone.
 
 0.4.2: Re-importing a repository refreshes mirrored static assets whose content changed instead of serving stale copies. Unchanged files are reused by git blob SHA without downloading; replacements are written atomically and failed downloads keep the previous copy.
 
+0.4.2: Theme markup follows the Theme Handbook: header/footer template parts no longer nest <header>/<footer> landmarks; 404, empty-results, footer-credit and hero text are translatable PHP patterns with links built from home_url() for subdirectory installs; global styles reference palette and font presets with var:preset syntax; redundant block-theme supports are removed; style.css declares "Tested up to".
+
 
 0.4.0 development: adds a build-time structured conversion path that emits a
 standalone generated FSE theme ZIP plus native WordPress WXR. Runtime GitHub/
